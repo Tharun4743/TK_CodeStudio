@@ -1,271 +1,170 @@
-<p align="center">
-  <img src="assets/banner.jpg" alt="TK Code Studio — One Skill. Every IDE." width="100%">
-</p>
+<div align="center">
 
-# ⚡ TK Code Studio
+<img src="assets/banner.jpg" alt="TK Code Studio — Visual Live Editor Wired Directly to Source Code & AI Agents" width="100%" style="border-radius: 12px;" />
 
-**Visual, in-browser live editing studio for local web applications — wired directly to your source code and AI coding agent.**
+# ⚡ TK Code Studio — Zero-Dependency Visual Live Editor & AI Agent Queue
+
+### *Single-Port Vite Dev Plugin or Dynamic-Port Local Proxy with Shadow-DOM Overlay, Direct Source Writing & Agent Queue (`wait`/`done`)*
+
+[![GitHub](https://img.shields.io/badge/GitHub-Tharun4743%2FTK__CodeStudio-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Tharun4743/TK_CodeStudio)
+[![Node.js](https://img.shields.io/badge/Runtime-Node.js_18%2B_Zero_Deps-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](package.json)
+[![Shadow DOM](https://img.shields.io/badge/UI_Overlay-Vanilla_Shadow_DOM-0F172A?style=for-the-badge)](#)
+[![Skill Ready](https://img.shields.io/badge/Agent_Skill-SKILL.md-6366F1?style=for-the-badge)](SKILL.md)
+
+[Skill Instructions](SKILL.md) • [Manifest](package.json) • [GitHub Repository](https://github.com/Tharun4743/TK_CodeStudio)
+
+<br/>
+
+<video src="assets/demo.mp4" width="100%" controls autoplay loop muted playsinline>
+  <a href="assets/demo.mp4">Watch TK Code Studio Demo Video</a>
+</video>
+
+</div>
 
 ---
 
-## 🎬 Live Demo
+## 1. 📌 Problem Statement & Context
 
-<p align="center">
-  <video src="assets/demo.mp4" width="100%" controls autoplay loop muted playsinline>
-    <iframe src="assets/demo.mp4" width="100%" height="450" frameborder="0" allowfullscreen></iframe>
-  </video>
-</p>
+Frontend developers and AI coding agents lose substantial velocity constantly context-switching between live rendered pages and raw source trees:
 
-> 💡 **Watch TK Code Studio in Action:** Edit text directly on the page, reorder cards visually, and press <kbd>Ctrl + S</kbd> to persist changes instantly to your source code.
+1. **Disjointed DevTools Experimentation**: Edits made inside browser DevTools disappear on reload unless manually hunted down and re-typed across `.tsx`, `.jsx`, `.vue`, `.svelte`, or `.json` files.
+2. **Duplicate Copy Ambiguity**: Naive search-and-replace across components corrupts unintended headings when identical labels (such as `"Get Started"` or `"Basic Plan"`) appear in multiple cards.
+3. **Heavy NPM Tooling & CSS Bleed**: Visual page builders inject bloated runtime packages and collide with an app's Tailwind CSS or custom stylesheets.
 
 ---
 
-## 💡 What is TK Code Studio?
+## 2. 🔍 Existing Solutions & Critical Gaps
 
-**TK Code Studio** eliminates the friction between viewing your web application in the browser and hunting down lines in your code editor. It wraps your dev server with a local reverse proxy, injecting a lightweight, isolated Shadow-DOM overlay directly into your page.
+| Evaluation Dimension | Chrome DevTools | External No-Code Builders | React DevTools | **TK Code Studio (`v1.0.0`)** |
+| :--- | :--- | :--- | :--- | :--- |
+| **Source File Persistence** | ❌ Lost on page refresh | ❌ Proprietary JSON sync | ❌ Ephemeral runtime state | ✅ **Instant direct writes to source + `.live/pending.json` agent queue** |
+| **Dependency Weight** | Browser built-in | ❌ Heavy npm bundles | Browser extension | ✅ **Zero external npm dependencies (`node_modules` = 0; pure Node 18+ ESM)** |
+| **Style Isolation** | ❌ Page styles mix | ❌ Custom wrappers required | ❌ N/A | ✅ **Strictly isolated `#__live-host` Shadow-DOM editor overlay** |
+| **HMR & AI Agent Loop** | ❌ None | ❌ None | ✅ State inspection | ✅ **Transparent WS HMR passthrough + `live.mjs wait` / `done` queue for AI agents** |
 
-- **Edit Visually:** Double-click any headline, button, or paragraph to edit inline. Reorder, duplicate, or delete cards and components with real-time visual feedback.
-- **Direct-to-Source Sync:** Text changes are located across your codebase and written straight into `.tsx`, `.jsx`, `.vue`, `.svelte`, `.astro`, `.html`, or `.json` source files.
-- **Smart Disambiguation:** When identical text occurs across multiple components (e.g., repeated pricing tiers or team cards), **TK Code Studio** scores sibling DOM context to update the exact target line.
-- **AI Agent Automation:** Complex structural mutations (adding items to mapped arrays, state toggling, element deletion) are queued into `.live/pending.json`. AI coding agents (Antigravity, Claude Code, Cursor) ingest queued tasks, write idiomatic code, and clear them autonomously.
-- **Zero Config Fallback:** Automatically detects existing dev servers on common ports (3000, 5173, etc.), auto-boots `npm run dev` if present, or serves static projects instantly via its built-in zero-dependency server.
+### ⚠️ Critical Limitations of Existing Alternatives:
 
+- **No Native AI Agent Bridge**: Structural mutations (duplicating mapped cards, refactoring styles, reordering layout nodes) require idiomatic code edits rather than raw DOM strings.
+- **Hardcoded Proxy Port Conflicts**: Fixed reverse-proxy ports frequently collide when multiple local dev servers run side by side.
+
+---
+
+## 3. 💡 Proposed Solution & Architectural Innovation
+
+**TK Code Studio (`tk_code_studio`)** installs cleanly as a standalone Node.js `18+` tool or Antigravity/Claude/Cursor agent skill ([`SKILL.md`](SKILL.md)) with zero runtime packages:
+
+- **Mode 1 — Single-Port Vite Dev Plugin (`scripts/vite-plugin.js`)**: Hooks Vite's `configureServer` (`apply: 'serve'`) and `transformIndexHtml`, serving `/__live/client.js`, `/__live/save` (spawning `node live.mjs save-payload`), and `/__live/upload-asset` directly on Vite's native port (e.g. `http://localhost:5173`) using `"tk-single-port-token"`.
+- **Mode 2 — Dynamic-Port Local Proxy (`scripts/live.mjs`)**: Binds strictly to `127.0.0.1` on an OS-assigned dynamic port (`port = 0` default, overriding with `--port N`), auto-scans dev ports (`5173, 3000, 5174, 8080, 3001, 4200, 8000, 5500, 1313`), spawns `npm run dev`/`start` or serves static SPAs, proxies WebSocket HMR, injects `window.__LIVE_TOKEN` + `/__live/client.js`, and enforces `x-live-token` on `/__live/save` & `/__live/upload-asset`.
+- **Smart Context-Scored Source Matching (`textRegex` + `disambiguate`)**: Directly updates plain text and `asset_swap` changes inside `.html`, `.htm`, `.jsx`, `.tsx`, `.js`, `.ts`, `.mjs`, `.vue`, `.svelte`, `.astro`, `.mdx`, `.md`, and `.json` files under `500 KB` using sibling DOM context disambiguation.
+- **Agent Structural Queue (`.live/pending.json`)**: Stages unresolved text changes plus structural operations (`duplicate`, `delete`, `resize`, `move`, `style`, `attr`, `icon_swap`) for AI agents polling `node scripts/live.mjs wait` / `done`.
+
+---
+
+## 4. ⚙️ Technical Approach & System Architecture
+
+### 📐 High-Level Architectural Flowchart:
+
+```mermaid
+graph TD
+    subgraph Browser ["Browser Viewport + Shadow-DOM Overlay (`#__live-host`, `scripts/client.js`)"]
+        DOM["Target App DOM + Shortcut Controller (`Alt+E`, `Ctrl+S`, `Ctrl+D`, `Delete`)"]
+        Overlay["Isolated Shadow-DOM Inspector & Media Picker"]
+    end
+
+    subgraph Integration ["Zero-Dependency Runtime Modes"]
+        ViteMode["Mode 1: Vite Plugin (`scripts/vite-plugin.js` · Single Native Port)"]
+        ProxyMode["Mode 2: Proxy Server (`scripts/live.mjs` · `127.0.0.1:dynamic` + `x-live-token`)"]
+    end
+
+    subgraph SyncAndAgent ["Direct Source Writer & AI Queue"]
+        Matcher["Regex + Sibling Context Disambiguator (`< 500 KB` files)"]
+        SourceFiles["Project Source (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.html`, `.json`)"]
+        Queue["Structural Queue (`.live/pending.json` via `wait` / `done`)"]
+        AIAgent["AI Coding Agent (Antigravity, Claude Code, Cursor)"]
+    end
+
+    Overlay -->|"POST `/__live/save` & `/upload-asset`"| ViteMode
+    Overlay -->|"POST `/__live/save` & `/upload-asset`"| ProxyMode
+    ViteMode --> Matcher
+    ProxyMode --> Matcher
+    Matcher -->|"Exact Text & Asset Match"| SourceFiles
+    Matcher -->|"Structural / Unresolved Ops"| Queue --> AIAgent --> SourceFiles
 ```
-┌────────────────────────┐         ┌────────────────────────┐         ┌────────────────────────┐
-│                        │  4321   │     TK Code Studio     │         │   Your Dev Server      │
-│     Browser Window     │◄───────►│     Reverse Proxy      │◄───────►│  (Vite, Next, Astro,   │
-│ (Shadow DOM Injected)  │         │  (Node.js / Zero-dep)  │         │   Nuxt, or Built-in)   │
-└───────────┬────────────┘         └───────────┬────────────┘         └────────────────────────┘
-            │                                  │
-            │ Direct Text Edits                │ Structural Operations
-            ▼                                  ▼
-┌────────────────────────┐         ┌────────────────────────┐
-│   Local Source Files   │         │   .live/pending.json   │
-│  (.tsx, .html, .vue)   │         └───────────┬────────────┘
-└────────────────────────┘                     │
-                                               ▼
-                                   ┌────────────────────────┐
-                                   │    AI Coding Agent     │
-                                   │ (live.mjs wait & done) │
-                                   └────────────────────────┘
+
+### 🔄 End-to-End Operational Lifecycle Workflow:
+
+```mermaid
+flowchart LR
+    Edit["1. Toggle Overlay (`Alt+E`) & Edit Live"] --> Save["2. Press `Ctrl+S` -> POST `/__live/save`"]
+    Save --> Direct["3. Matched Text/Assets Write Straight to Source"]
+    Save --> Queued["4. Structural Edits Stage to `.live/pending.json`"]
 ```
 
----
+### ⚡ Quickstart & Integration Modes:
 
-## 🚀 Installation & Setup
+#### Option A — Mode 1: Single-Port Vite Plugin (Recommended for Vite Projects)
 
-### ⚡ 1-Prompt Global Setup (Fastest — Paste in your AI Chat)
-
-You can configure **TK Code Studio** globally in seconds. Just copy and paste this prompt into your AI coding agent (Antigravity, Claude Code, Cursor, Windsurf):
-
-```text
-Import and configure the TK Code Studio skill from https://github.com/Tharun4743/TK_CodeStudio.git into my global skills directory (~/.gemini/config/skills/tk_code_studio). Once configured, whenever I ask you to visually edit or launch any opened project, automatically generate the runner in that project root, auto-start the dev server, launch the proxy, and open my browser for visual live editing.
-```
-
-#### What happens automatically:
-1. Your AI agent clones/updates `TK_CodeStudio` into your global skills directory.
-2. In **any opened project or folder**, your agent automatically configures the runner or single-port Vite dev plugin.
-3. Auto-detects your dev server and opens your application with the visual live editor active — with zero manual setup and zero hardcoded port conflicts.
-
----
-
-### 🚀 Two Seamless Integration Modes
-
-#### Mode 1: True Single-Port In-App Mode (Vite Plugin — Recommended for Vite Projects)
-Run visual live editing directly on your native dev server port (e.g. `http://localhost:5173`) with **ZERO second proxy port**:
-
-In `vite.config.ts`:
 ```typescript
+// vite.config.ts
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { tkCodeStudioPlugin } from './.agent/skills/tk_code_studio/scripts/vite-plugin.js';
+import { tkCodeStudioPlugin } from './.agent/skills/tk_code_studio/scripts/vite-plugin.js'; // or ./scripts/vite-plugin.js
 
 export default defineConfig({
   plugins: [react(), tkCodeStudioPlugin()],
 });
 ```
-Now simply run `npm run dev` and open your normal app URL (e.g. `http://localhost:5173`). The `⚡ TK Code Studio` overlay is active natively!
 
-#### Mode 2: Universal Dynamic-Port CLI Runner (Any Framework / Next.js / Static HTML)
-For any framework without configuration, launch via the universal runner:
+#### Option B — Mode 2: Universal Dynamic-Port CLI Runner & Global Skill Setup
+
 ```bash
-# Windows
-run_tk_studio.bat
-
-# macOS / Linux
-./run_tk_studio.sh
-
-# Or directly
-node <path-to-skill>/scripts/live.mjs start
-```
-Automatically allocates an available dynamic port without any clashing default ports.
-
----
-
-### 💻 Manual Global Installation (Terminal)
-
-If you prefer to install via terminal instead:
-
-#### Windows:
-```cmd
-git clone https://github.com/Tharun4743/TK_CodeStudio.git "%USERPROFILE%\.gemini\config\skills\tk_code_studio"
-```
-
-#### macOS / Linux:
-```bash
+# Install into global skills directory (or clone locally)
 git clone https://github.com/Tharun4743/TK_CodeStudio.git ~/.gemini/config/skills/tk_code_studio
+
+# Initialize in any project root (creates run_tk_studio.bat/.sh & configures npm run live)
+node <path-to-skill>/scripts/live.mjs init
+node <path-to-skill>/scripts/live.mjs start [--target http://localhost:3000] [--port 0]
 ```
 
-#### For Claude Code or Cursor:
-```bash
-# Claude Code global skills
-git clone https://github.com/Tharun4743/TK_CodeStudio.git ~/.claude/skills/tk_code_studio
+Or paste this 1-prompt command into Antigravity / Claude Code / Cursor:
 
-# Cursor / Project-local skills
-git clone https://github.com/Tharun4743/TK_CodeStudio.git .agent/skills/tk_code_studio
-```
-
----
-
-### 📁 Manual Project Integration (Without AI)
-
-To manually initialize TK Code Studio inside a specific project folder:
-
-```bash
-node <path_to_tk_code_studio>/scripts/live.mjs init
-```
-
-This generates **`run_tk_studio.bat`** (Windows) and **`run_tk_studio.sh`** (macOS/Linux) in that project root and configures `npm run live`. Launch anytime with:
-```bash
-# Windows
-run_tk_studio.bat
-
-# macOS / Linux
-./run_tk_studio.sh
-
-# Or via npm
-npm run live
-```
-
----
-
-## 🖱️ Visual Overlay Controls & Shortcuts
-
-The visual editing overlay lives in an isolated Shadow DOM (`#__live-host`) with zero CSS leakage into your application.
-
-| Action | Control / Shortcut | Description |
-| :--- | :--- | :--- |
-| **Edit Mode ON / OFF** | <kbd>Alt</kbd> + <kbd>E</kbd> | Toggles between live visual editing and native interactive browsing. When OFF, the toolbar collapses to a minimal pill and clicks pass through natively. |
-| **Hover** | Mouse move | Highlights element bounding box and displays HTML tag name. |
-| **Select** | Click element | Activates element, displays live dimensions in dock, and opens context toolbar. |
-| **Inline Edit** | Double-Click | Turns text directly into an editable field. Press <kbd>Enter</kbd> to commit visual draft, <kbd>Esc</kbd> to cancel. |
-| **Interactive Sizing Sliders** | <kbd>Size & Sliders</kbd> / <kbd>Alt</kbd> + <kbd>R</kbd> | Opens dual interactive slider popover for separate Horizontal (Width) and Vertical (Height) sizing, 1:1 Aspect Ratio lock toggle, +/- step buttons, and quick presets. |
-| **Dynamic Color Spectrum** | <kbd>Color 🎨</kbd> / <kbd>Alt</kbd> + <kbd>K</kbd> | Opens interactive dynamic HTML5 color wheel. Synchronizes `color`, `stroke`, `fill`, and internal paths with zero CSS leakage. |
-| **Dynamic Background** | <kbd>BG 🖌️</kbd> / <kbd>Alt</kbd> + <kbd>B</kbd> | Opens interactive dynamic background color spectrum picker. |
-| **Icon Stroke Width** | <kbd>Stroke 📏</kbd> button | Adjust line thickness on SVG icons (1px thin, 1.5px clean, 2px medium, 2.5px bold, 3px heavy). |
-| **Icon Rotate & Flip** | <kbd>Rotate 🔄</kbd> button | Rotate icons (90°, 180°, 270°) or flip horizontally/vertically in real time. |
-| **Icon Swapping** | <kbd>Swap Icon 📷</kbd> button | Replace any icon with popular presets (Check, Close, Search, Bell, User, Refresh, Trash, Arrow), upload custom SVG/PNG, or paste raw SVG. |
-| **Font Size & Scales** | <kbd>Font 🔤</kbd> button | <kbd>A-</kbd> / <kbd>A+</kbd> fine adjustments or preset typography scales (12px to 40px) for text. |
-| **Drag Resize** | Drag Handles on Box | Drag right, bottom, or corner handles on any box, card, input field, or button with live pixel tooltip. Icons automatically maintain 1:1 ratio. |
-| **Move Elements** | <kbd>Alt</kbd> + <kbd>↑</kbd> / <kbd>Alt</kbd> + <kbd>↓</kbd> | Reorder buttons, inputs, cards, or boxes before or after siblings in real-time. |
-| **Traverse DOM** | <kbd>Alt</kbd> + <kbd>P</kbd> / <kbd>Alt</kbd> + <kbd>C</kbd> | Effortless DOM hierarchy navigation (<kbd>Alt+P</kbd> for Parent, <kbd>Alt+C</kbd> for Child). |
-| **Duplicate** | <kbd>Ctrl</kbd> + <kbd>D</kbd> / <kbd>Cmd</kbd> + <kbd>D</kbd> | Visually clones element in real-time and queues code creation in `.live/pending.json`. |
-| **Delete** | <kbd>Delete</kbd> / <kbd>Backspace</kbd> | Visually hides element and queues clean code removal. |
-| **Asset Swapping** | Drag & Drop / <kbd>Replace 📷</kbd> | Drag any image file from desktop onto an image to auto-upload to project assets and swap `src`. |
-| **Toggle State** | <kbd>Disable / Enable</kbd> | Toggles button/input `disabled` attribute visually and in queue. |
-| **Undo** | <kbd>Ctrl</kbd> + <kbd>Z</kbd> / <kbd>Cmd</kbd> + <kbd>Z</kbd> | Rolls back the last in-memory visual edit. |
-| **Redo** | <kbd>Ctrl</kbd> + <kbd>Y</kbd> / <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> | Reapplies the last undone visual change forward. |
-| **Save to Code** | <kbd>Ctrl</kbd> + <kbd>S</kbd> / <kbd>Cmd</kbd> + <kbd>S</kbd> | Flushes changes: writes plain text straight to files and triggers queue listener. |
-| **Deselect** | <kbd>Escape</kbd> | Clears active selection and closes toolbars/popovers. |
-
----
-
-## 🤖 AI Agent Autonomous Workflow
-
-When you click **Save to code** (<kbd>Ctrl+S</kbd>), operations are cleanly partitioned:
-
-1. **Deterministic Text Changes:** Direct matches are written to source files immediately.
-2. **Structural & Ambiguous Operations:** Written to `.live/pending.json`.
-
-### How your AI Coding Agent listens and resolves tasks:
-
-The coding agent executes:
-```bash
-node scripts/live.mjs wait
-```
-
-This waits until the browser emits saved items:
 ```text
-[7c29e1] DUPLICATE  page: /pricing
-  element: <div class="plan-card"> "Enterprise Plan - $99/mo"
-  selector: div.plans-grid > div.plan-card:nth-of-type(3)
-  sibling texts: ["Starter Plan", "$19/mo", "Pro Plan", "$49/mo"]
+Import and configure the TK Code Studio skill from https://github.com/Tharun4743/TK_CodeStudio.git into my global skills directory (~/.gemini/config/skills/tk_code_studio). Once configured, whenever I ask you to visually edit or launch any opened project, automatically generate the runner in that project root, auto-start the dev server, launch the proxy, and open my browser for visual live editing.
 ```
 
-The agent then:
-1. Locates the component template or backing data array (e.g. `plans.map(...)`).
-2. Duplicates or removes the item adhering to strict code conventions.
-3. Clears the completed queue item:
-   ```bash
-   node scripts/live.mjs done 7c29e1
-   ```
-4. Resumes waiting for your next visual edit.
+### 💻 CLI Commands & Keyboard Shortcuts (`scripts/live.mjs`, `scripts/client.js`):
+
+| CLI Command | Description |
+| :--- | :--- |
+| `init` | Scaffolds runner scripts & configures `npm run live` in target repo |
+| `start [--target URL] [--port N]` | Starts `127.0.0.1` proxy (`port=0` OS dynamic default), auto-detects dev server, injects overlay |
+| `wait [--timeout 600]` | Blocks until structural edits arrive in `.live/pending.json` |
+| `pending` | Lists staged structural changes without blocking |
+| `done [id ...]` | Marks resolved pending items complete and flushes queue |
+| `save-payload` | Internal CLI entrypoint invoked by Vite plugin saves |
+
+**Overlay Keyboard Shortcuts (`scripts/client.js`)**: `Alt+E` / `Ctrl+Shift+E` (toggle studio), `Ctrl/Cmd+S` (save), `Ctrl/Cmd+Z` (undo), `Ctrl+Y` / `Ctrl+Shift+Z` / `Cmd+Shift+Z` (redo), `Ctrl/Cmd+D` (duplicate), `Delete` / `Backspace` (delete element), `Alt+Up` / `Alt+Down` (reorder siblings), `Alt+P` / `Alt+C` (typography/styles), `Alt+K` (icon swap), `Alt+B`, `Alt+R`, `Esc`.
 
 ---
 
-## 💻 CLI Command Reference
+## 5. 📈 Quantifiable Impact & Measurable Benefits
 
-`scripts/live.mjs` is completely dependency-free (requires Node 18+):
-
-```bash
-node scripts/live.mjs <command> [options]
-```
-
-| Command | Arguments / Flags | Description |
-| :--- | :--- | :--- |
-| **`start`** | `--port <num>` (default: `4321`)<br>`--target <url>` | Starts the proxy and opens the browser. Auto-detects dev server or starts static server. |
-| **`init`** | — | Scaffolds `.agent/skills/tk_code_studio`, configures `package.json`, and creates `run_tk_studio.bat` and `run_tk_studio.sh`. |
-| **`wait`** | `--timeout <sec>` (default: `600`) | Blocks execution until structural edits are saved from the browser, then prints them. |
-| **`pending`** | — | Prints all staged structural changes in human-readable format without blocking. |
-| **`done`** | `[id ...]` | Clears resolved items by ID, or flushes entire queue if no ID is passed. |
-
-### Advanced CLI Examples:
-
-```bash
-# Proxy a custom backend port
-node scripts/live.mjs start --port 5000 --target http://localhost:8080
-
-# Inspect currently queued changes
-node scripts/live.mjs pending
-
-# Clear specific queue item after manual code edit
-node scripts/live.mjs done 7c29e1
-```
+- **Zero Runtime Package Footprint**: Ships pure Node.js standard library ESM code (`dependencies: {}`, `devDependencies: {}` in [`package.json`](package.json)) with zero supply-chain install bloat.
+- **Zero Style Contamination**: Renders all HUD controls inside Shadow DOM (`#__live-host`), protecting target project CSS completely.
+- **Zero Port Collisions by Default**: `live.mjs` defaults to dynamic port allocation (`port = 0`) unless explicitly pinned with `--port`.
+- **Transparent Security Boundaries**: Proxy binds only to `127.0.0.1`, enforcing per-session `x-live-token` headers on proxy saves (`live.mjs`) while Vite plugin hooks remain scoped strictly to `apply: 'serve'` dev mode.
 
 ---
 
-## 📊 Comparison With Traditional Tooling
+## 6. 🚀 Feasibility, Operational Viability & Scalability
 
-| Capability | Chrome DevTools | Figma / Builder | React DevTools | ⚡ TK Code Studio |
-| :--- | :---: | :---: | :---: | :---: |
-| **Edits persist to source code** | ❌ (Lost on refresh) | ❌ (Separate sync) | ❌ (State only) | ✅ **Instant direct write** |
-| **Zero NPM dependencies** | N/A | ❌ (Heavy packages) | N/A | ✅ **Pure Node standard lib** |
-| **Zero CSS bleed (Shadow DOM)** | ❌ | ❌ | ❌ | ✅ **Fully isolated** |
-| **Multi-framework support** | ✅ | ❌ | ❌ (React only) | ✅ **React, Vue, Svelte, Astro, HTML** |
-| **AI Agent Queue Integration** | ❌ | ❌ | ❌ | ✅ **Native `wait` / `done` queue** |
-| **Hot Module Replacement (HMR)** | N/A | ❌ | ✅ | ✅ **Transparent WS passthrough** |
+- **Framework-Agnostic Coverage**: Supports `.html`, `.htm`, `.jsx`, `.tsx`, `.js`, `.ts`, `.mjs`, `.vue`, `.svelte`, `.astro`, `.mdx`, `.md`, and `.json` files (`< 500 KB`).
+- **Agent-Native Interoperability**: Documented in [`SKILL.md`](SKILL.md) for instant discovery across Antigravity, Claude Code, Cursor, and Windsurf environments.
+- **Zero External Telemetry**: All DOM mutations and asset uploads remain strictly on the local machine filesystem.
 
 ---
 
-## 🛡️ Security & Privacy
-
-- **Localhost Binding:** Reverse proxy binds strictly to `127.0.0.1`. No external network exposure.
-- **Cryptographic Token Verification:** All save payloads must present a valid per-session `x-live-token` generated on startup.
-- **Zero Cloud Leakage:** All edits are executed entirely on your local filesystem. No telemetry, third-party trackers, or cloud dependencies.
-
----
-
-## 👨‍💻 Author & Engineering Credentials
+## 7. 👨‍💻 Engineering Author
 
 <table border="0" itemscope itemtype="https://schema.org/Person">
   <tr>
@@ -275,18 +174,19 @@ node scripts/live.mjs done 7c29e1
     <td>
       <h3 itemprop="name">Tharunkumar K</h3>
       <p>
-        <b itemprop="jobTitle">Full Stack Developer & AI Systems Engineer</b> | <b>V.S.B. Engineering College (VSBEC)</b><br/>
+        <b itemprop="jobTitle">Full-Stack Systems Engineer &amp; AI/ML Developer</b> | <b>V.S.B. Engineering College (VSBEC)</b><br/>
         🎓 <b>B.Tech in Information Technology</b> — <b>V.S.B. Engineering College, Karur</b> (Batch 2024–2028)<br/>
-        🏆 <b>2× Hackathon Winner</b> | 🥇 <b>CODE THUGS 2K26</b> | 🥉 <b>Neural Minds</b><br/>
-        🇮🇳 <b>India Innovates 2026 & Odoo × NMIT 2026 Finalist</b> | 🚀 <b>SIH 2025 & 2026 Top 50</b><br/>
-        🌟 Recognized for <b>Best GitHub Profile & Top Developer</b> @ <b>V.S.B. ENGINEERING COLLEGE</b>
+        💼 <b>Full-Stack Engineering Intern</b> — <b>Neura Global</b> (Certificate ID: <code>NG/SIP/2026/015</code>) · <b>Software Intern</b> — <b>Infosys Springboard</b><br/>
+        🏆 <b>1st Place Winner</b> — <b>Code Thugs 2K26</b> | 🥉 <b>3rd Prize</b> — <b>Neural Minds AI/ML Hackathon</b><br/>
+        🇮🇳 <b>National Finalist</b> — <b>Odoo × NMIT 2026 &amp; India Innovates 2026</b> | 🚀 <b>SIH 2025 &amp; 2026 Top 50 Nominee</b>
       </p>
       <p>
-        🚀 <b>Top Flagship Engineering Projects:</b><br/>
-        • 🏛️ <b>TaskManager (VSBEC IT Vault)</b> — Institutional Task Governance & LeetCode/GitHub Sync &nbsp;<a href="https://github.com/Tharun4743/Taskmanager"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://it-taskmanager.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
-        • 🧠 <b>AURA</b> — Air-Gapped Local Multimodal RAG Engine & Offline AI Assistant &nbsp;<a href="https://github.com/Tharun4743/AURA"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
-        • 🪖 <b>Smart Helmet IoT</b> — SIH Top 50 Dual-Unit Motorcycle Accident Prevention System &nbsp;<a href="https://github.com/Tharun4743/AGILE-INNOVATORS-smart-helmet-"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
-        • ⚡ <b>GOAT-CE</b> — Isolated Distributed Multi-Language Code Execution Sandbox &nbsp;<a href="https://github.com/Tharun4743/GOAT-CE"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>
+        🚀 <b>Flagship Engineering Systems:</b><br/>
+        • ⚡ <b>GOAT Code Editor (GOAT-CE)</b> — Real-Time Collaborative Web IDE, WebRTC Voice Mesh &amp; AI &nbsp;<a href="https://github.com/Tharun4743/GOAT-CE"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://goatcode-editor.onrender.com"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        • 🏛️ <b>VSBEC IT Vault (TaskManager)</b> — Institutional Task Governance, Coding Sandbox &amp; LeetCode/GitHub Sync &nbsp;<a href="https://github.com/Tharun4743/taskmanager"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://taskmanagervsbec.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        • 🔍 <b>FINDORA AI</b> — 6-Signal Campus Lost &amp; Found Intelligence Network &amp; Telegram Bot &nbsp;<a href="https://github.com/Tharun4743/findora-ai"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://findoravsbec.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        • 🧠 <b>TK-Vault (AURA)</b> — Sovereign Document Intelligence &amp; Air-Gapped Local RAG Engine &nbsp;<a href="https://github.com/Tharun4743/TK-Vault"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
+        • 🛡️ <b>SecureMailScope</b> — AI-Assisted Cryptographic Email Security Posture Engine &amp; MV3 Extension &nbsp;<a href="https://github.com/Tharun4743/SecureMailScope"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>
       </p>
       <p>
         <a href="https://tharunkumark4743.netlify.app/"><img src="https://img.shields.io/badge/Portfolio-0284c7?style=flat-square&logo=googlechrome&logoColor=white" alt="Portfolio" /></a>&nbsp;
@@ -301,7 +201,13 @@ node scripts/live.mjs done 7c29e1
 
 ---
 
-## 📄 License & Attribution
+## 8. 🔒 License
 
-- Built and maintained by **Tharun Kumar** ([@Tharun4743](https://github.com/Tharun4743)).
-- Released under the **MIT License**. Free for commercial and personal use.
+Declared under the **MIT License** in [`package.json`](package.json) *(no separate `LICENSE` text file is bundled at repository root)*. Built by **Tharunkumar K** ([@Tharun4743](https://github.com/Tharun4743)).
+
+<!-- =========================================================================
+   SEO & RECRUITER METADATA
+   Project: TK Code Studio — Visual Live Editor
+   Canonical URL: https://github.com/Tharun4743/TK_CodeStudio
+   Author: Tharunkumar K (Tharun4743)
+========================================================================= -->
