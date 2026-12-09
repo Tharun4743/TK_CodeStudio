@@ -66,38 +66,38 @@ Frontend developers and AI coding agents lose substantial velocity constantly co
 
 ```mermaid
 graph TD
-    subgraph Browser ["Browser Viewport + Shadow-DOM Overlay (`#__live-host`, `scripts/client.js`)"]
-        DOM["Target App DOM + Shortcut Controller (`Alt+E`, `Ctrl+S`, `Ctrl+D`, `Delete`)"]
+    subgraph Browser ["Browser Viewport + Shadow-DOM Overlay (#__live-host, scripts/client.js)"]
+        DOM["Target App DOM + Shortcut Controller (Alt+E, Ctrl+S, Ctrl+D, Delete)"]
         Overlay["Isolated Shadow-DOM Inspector & Media Picker"]
     end
 
     subgraph Integration ["Zero-Dependency Runtime Modes"]
-        ViteMode["Mode 1: Vite Plugin (`scripts/vite-plugin.js` · Single Native Port)"]
-        ProxyMode["Mode 2: Proxy Server (`scripts/live.mjs` · `127.0.0.1:dynamic` + `x-live-token`)"]
+        ViteMode["Mode 1: Vite Plugin (scripts/vite-plugin.js · Single Native Port)"]
+        ProxyMode["Mode 2: Proxy Server (scripts/live.mjs · 127.0.0.1:dynamic + x-live-token)"]
     end
 
     subgraph SyncAndAgent ["Direct Source Writer & AI Queue"]
-        Matcher["Regex + Sibling Context Disambiguator (`< 500 KB` files)"]
-        SourceFiles["Project Source (`.tsx`, `.jsx`, `.vue`, `.svelte`, `.html`, `.json`)"]
-        Queue["Structural Queue (`.live/pending.json` via `wait` / `done`)"]
+        Matcher["Regex + Sibling Context Disambiguator (< 500 KB files)"]
+        SourceFiles["Project Source (.tsx, .jsx, .vue, .svelte, .html, .json)"]
+        Queue["Structural Queue (.live/pending.json via wait / done)"]
         AIAgent["AI Coding Agent (Antigravity, Claude Code, Cursor)"]
     end
 
-    Overlay -->|"POST `/__live/save` & `/upload-asset`"| ViteMode
-    Overlay -->|"POST `/__live/save` & `/upload-asset`"| ProxyMode
+    Overlay -->|POST /__live/save and /upload-asset| ViteMode
+    Overlay -->|POST /__live/save and /upload-asset| ProxyMode
     ViteMode --> Matcher
     ProxyMode --> Matcher
-    Matcher -->|"Exact Text & Asset Match"| SourceFiles
-    Matcher -->|"Structural / Unresolved Ops"| Queue --> AIAgent --> SourceFiles
+    Matcher -->|Exact Text and Asset Match| SourceFiles
+    Matcher -->|Structural / Unresolved Ops| Queue --> AIAgent --> SourceFiles
 ```
 
 ### 🔄 End-to-End Operational Lifecycle Workflow:
 
 ```mermaid
 flowchart LR
-    Edit["1. Toggle Overlay (`Alt+E`) & Edit Live"] --> Save["2. Press `Ctrl+S` -> POST `/__live/save`"]
+    Edit["1. Toggle Overlay (Alt+E) & Edit Live"] --> Save["2. Press Ctrl+S -> POST /__live/save"]
     Save --> Direct["3. Matched Text/Assets Write Straight to Source"]
-    Save --> Queued["4. Structural Edits Stage to `.live/pending.json`"]
+    Save --> Queued["4. Structural Edits Stage to .live/pending.json"]
 ```
 
 ### ⚡ Quickstart & Integration Modes:
